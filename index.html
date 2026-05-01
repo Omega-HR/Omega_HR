@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Omega HR Assistant — Your Friendly HR</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f5}
+.app{display:flex;height:100vh;max-width:1100px;margin:0 auto;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,0.08)}
+.sidebar{width:240px;background:#fafafa;border-right:1px solid #e8e8e8;display:flex;flex-direction:column;flex-shrink:0}
+.brand{padding:14px 14px 10px;border-bottom:1px solid #e8e8e8}
+.brand-logo{font-size:22px;font-weight:700;color:#D85A30;letter-spacing:1px}
+.brand-tag{font-size:10px;color:#999;margin-top:3px;font-style:italic}
+.sidebar-scroll{flex:1;overflow-y:auto}
+.fsec{padding:8px 0;border-bottom:1px solid #f0f0f0}
+.slbl{font-size:10px;font-weight:600;color:#aaa;text-transform:uppercase;letter-spacing:0.6px;padding:0 14px 5px}
+.fb{display:block;width:100%;text-align:left;background:none;border:none;padding:6px 14px;font-size:12px;color:#666;cursor:pointer;line-height:1.4;font-family:inherit}
+.fb:hover{background:#f0f0f0;color:#222}
+.hr-card{margin:10px 10px 14px;background:#fff;border:1px solid #e8e8e8;border-radius:10px;padding:12px}
+.hr-card .lbl{font-size:10px;color:#aaa;text-transform:uppercase;letter-spacing:0.4px;margin-bottom:8px;font-weight:600}
+.hr-row{display:flex;align-items:center;gap:9px;margin-bottom:6px}
+.hr-av{width:32px;height:32px;border-radius:50%;background:#e1f5ee;color:#085041;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0}
+.hr-name{font-size:13px;font-weight:600;color:#222}
+.hr-role{font-size:11px;color:#888}
+.hr-email{font-size:11px;color:#1a6fc4;word-break:break-all;margin-top:2px}
+.pills{margin-top:8px;display:flex;flex-wrap:wrap;gap:4px}
+.pill{font-size:10px;padding:2px 7px;border-radius:10px;background:#e6f1fb;color:#0c447c;font-weight:500}
+.pill-ins{background:#eeedfe;color:#3c3489}
+.chat-area{flex:1;display:flex;flex-direction:column;min-width:0}
+.chat-header{padding:12px 16px;border-bottom:1px solid #e8e8e8;display:flex;align-items:center;gap:10px;background:#fff}
+.bot-av-wrap{width:36px;height:36px;border-radius:50%;background:#faece7;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px;font-weight:700;color:#993c1d}
+.ch-name{font-size:14px;font-weight:600;color:#222}
+.ch-status{font-size:11px;color:#1d9e75}
+.ctabs{display:flex;gap:5px;margin-left:auto}
+.ctab{font-size:11px;padding:4px 10px;border-radius:20px;border:1px solid #ddd;background:none;cursor:pointer;color:#666;font-family:inherit}
+.ctab:hover{border-color:#D85A30;color:#D85A30}
+.ctab.active{background:#faece7;color:#993c1d;border-color:#f0997b;font-weight:500}
+.messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;background:#fafafa}
+.msg{display:flex;gap:8px;max-width:88%}
+.msg.user{align-self:flex-end;flex-direction:row-reverse}
+.mav{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0;margin-top:2px}
+.bav{background:#faece7;color:#993c1d}
+.uav{background:#e1f5ee;color:#085041}
+.bub{padding:10px 13px;border-radius:14px;font-size:13.5px;line-height:1.6}
+.bot-b{background:#fff;color:#222;border:1px solid #e8e8e8;border-radius:4px 14px 14px 14px}
+.user-b{background:#D85A30;color:#fff;border-radius:14px 4px 14px 14px}
+.tag{display:inline-block;font-size:10px;padding:2px 8px;border-radius:10px;margin:2px 2px 0 0;font-weight:500}
+.tuae{background:#e6f1fb;color:#0c447c}
+.tksa{background:#e1f5ee;color:#085041}
+.tqa{background:#faeeda;color:#633806}
+.tcoc{background:#faece7;color:#712b13}
+.sugs{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.sug{font-size:11px;padding:4px 10px;border:1px solid #ddd;border-radius:20px;background:#fff;cursor:pointer;color:#555;font-family:inherit}
+.sug:hover{border-color:#D85A30;color:#D85A30}
+.typing{display:flex;gap:4px;align-items:center;padding:6px 4px}
+.dot{width:6px;height:6px;border-radius:50%;background:#bbb;animation:bns 1s infinite}
+.dot:nth-child(2){animation-delay:.15s}
+.dot:nth-child(3){animation-delay:.3s}
+@keyframes bns{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+.input-row{padding:12px 16px;border-top:1px solid #e8e8e8;display:flex;gap:8px;align-items:flex-end;background:#fff}
+.chat-input{flex:1;border:1px solid #ddd;border-radius:22px;padding:9px 14px;font-size:13px;resize:none;height:40px;background:#fafafa;color:#222;font-family:inherit;outline:none}
+.chat-input:focus{border-color:#D85A30;background:#fff}
+.send-btn{width:38px;height:38px;border-radius:50%;background:#D85A30;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.send-btn:hover{background:#993C1D}
+.send-icon{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:640px){.sidebar{display:none}.app{max-width:100%}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">OMEGA</div>
+      <div class="brand-tag">Your Friendly HR</div>
+    </div>
+    <div class="sidebar-scroll">
+      <div class="fsec">
+        <div class="slbl">Omega Handbook</div>
+        <button class="fb" onclick="ask('What are the working hours for UAE staff and Qatar KSA staff at Omega?')">Working hours</button>
+        <button class="fb" onclick="ask('What is the dress code policy at Omega for male and female staff?')">Dress code</button>
+        <button class="fb" onclick="ask('What are the employment contract terms at Omega?')">Employment contracts</button>
+        <button class="fb" onclick="ask('What is the visa and resident permit policy at Omega?')">Resident permit</button>
+        <button class="fb" onclick="ask('What is the probation period and notice period at Omega?')">Probation & notice</button>
+        <button class="fb" onclick="ask('What deductions from wages are allowed at Omega?')">Wage deductions</button>
+        <button class="fb" onclick="ask('How does overtime work at Omega and what are the rates?')">Overtime rates</button>
+        <button class="fb" onclick="ask('What health insurance benefits does Omega provide?')">Health insurance</button>
+        <button class="fb" onclick="ask('What are annual leave sick leave and maternity leave policies at Omega?')">Leave policies</button>
+        <button class="fb" onclick="ask('What is the air ticket entitlement policy at Omega?')">Air ticket</button>
+        <button class="fb" onclick="ask('What is the foreign travel policy at Omega?')">Foreign travel</button>
+        <button class="fb" onclick="ask('What is the performance appraisal and disciplinary process at Omega?')">Performance & discipline</button>
+        <button class="fb" onclick="ask('What is the staff loan and salary advance policy at Omega?')">Staff loan & advance</button>
+        <button class="fb" onclick="ask('What are the rules for using company vehicles at Omega?')">Company vehicles</button>
+        <button class="fb" onclick="ask('How do I apply for a salary certificate NOC or experience certificate at Omega?')">Employee certificates</button>
+        <button class="fb" onclick="ask('What is the termination of service policy at Omega?')">Termination</button>
+        <button class="fb" onclick="ask('What is the confidentiality and social media policy at Omega?')">Confidentiality</button>
+        <button class="fb" onclick="ask('What are the end of service gratuity benefits at Omega?')">End of service gratuity</button>
+        <button class="fb" onclick="ask('What is the equality and diversity policy at Omega?')">Equality & diversity</button>
+        <button class="fb" onclick="ask('What is the accommodation usage policy at Omega?')">Accommodation</button>
+      </div>
+      <div class="fsec">
+        <div class="slbl">Labour Laws</div>
+        <button class="fb" onclick="ask('What are annual leave entitlements under UAE Labour Law?')">UAE annual leave</button>
+        <button class="fb" onclick="ask('What is the UAE end of service gratuity calculation formula?')">UAE gratuity</button>
+        <button class="fb" onclick="ask('What are the key differences between UAE KSA and Qatar labour laws?')">Compare 3 countries</button>
+        <button class="fb" onclick="ask('What is the Saudization Nitaqat requirement in KSA?')">KSA Saudization</button>
+        <button class="fb" onclick="ask('What are termination rules under Qatar Labour Law?')">Qatar termination</button>
+      </div>
+      <div style="padding:10px 10px 14px;">
+        <div class="hr-card">
+          <div class="lbl">HR Representative</div>
+          <div class="hr-row">
+            <div class="hr-av">MR</div>
+            <div>
+              <div class="hr-name">M. Razi</div>
+              <div class="hr-role">HR Representative</div>
+            </div>
+          </div>
+          <div class="hr-email">m.razi@fsime.com</div>
+          <div class="pills">
+            <span class="pill">Salary certificate</span>
+            <span class="pill">Leave balance</span>
+            <span class="pill">Payslips</span>
+            <span class="pill pill-ins">TOB</span>
+            <span class="pill pill-ins">Coverage</span>
+            <span class="pill pill-ins">Claims</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="chat-area">
+    <div class="chat-header">
+      <div class="bot-av-wrap">HR</div>
+      <div>
+        <div class="ch-name">Omega HR Assistant</div>
+        <div class="ch-status">Your Friendly HR &bull; Online</div>
+      </div>
+      <div class="ctabs">
+        <button class="ctab active" onclick="setC('all',this)">All</button>
+        <button class="ctab" onclick="setC('UAE',this)">UAE</button>
+        <button class="ctab" onclick="setC('KSA',this)">KSA</button>
+        <button class="ctab" onclick="setC('Qatar',this)">Qatar</button>
+      </div>
+    </div>
+    <div class="messages" id="messages">
+      <div class="msg bot">
+        <div class="mav bav">HR</div>
+        <div>
+          <div class="bub bot-b">
+            Marhaba! I'm the <strong>Omega HR Assistant</strong> — your friendly HR guide for Omega Group.<br><br>
+            I'm powered by the official <strong>Employee Handbook (Rev. III, 2024)</strong> and can help with:<br><br>
+            <span class="tag tcoc">Omega policies</span>
+            <span class="tag tuae">UAE Labour Law</span>
+            <span class="tag tksa">KSA Labour Law</span>
+            <span class="tag tqa">Qatar Labour Law</span>
+            <br><br>
+            For payslips, leave balance, salary certificates, or insurance queries (TOB, coverage, claims) — contact <strong>M. Razi</strong> at <a href="mailto:m.razi@fsime.com" style="color:#1a6fc4;">m.razi@fsime.com</a>
+          </div>
+          <div class="sugs">
+            <button class="sug" onclick="ask('What are the working hours and lunch break timings at Omega?')">Working hours</button>
+            <button class="sug" onclick="ask('What are the leave entitlements and air ticket policy at Omega?')">Leave & air ticket</button>
+            <button class="sug" onclick="ask('What are the overtime rates at Omega?')">Overtime rates</button>
+            <button class="sug" onclick="ask('What is the end of service gratuity benefit at Omega?')">End of service</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="input-row">
+      <textarea class="chat-input" id="chatInput" placeholder="Ask about Omega policies, leave, overtime, labour law..." rows="1" onkeydown="handleKey(event)"></textarea>
+      <button class="send-btn" onclick="sendMsg()">
+        <svg class="send-icon" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+<script>
+const WORKER_URL = 'https://omegahr-workerjs.hr-918.workers.dev';
+let country='all', busy=false;
+const HANDBOOK=`OMEGA GROUP EMPLOYEE HANDBOOK (REF: OMEGA-ECOD-III, Date: 02/07/2024, Revision III). Prepared by Mrs. Rajni B, HR Dept. Applicable to all Omega Group employees in UAE, Qatar, and Saudi Arabia. Operations: Passive fire safety, landscaping, automotive services.
+1. INTRODUCTION: Compliance with all UAE and GCC laws. Integrity, honesty, no conflicts of interest. Fair competition. Respect, dignity, no harassment or bullying. Professionalism always.
+2. WORKING HOURS: UAE Staff: 8:00 AM - 6:00 PM, Monday to Saturday. 15 min grace period daily. Sunday is weekly off. Some staff may WFH on Saturdays. Qatar/KSA Staff: 8:00 AM - 6:00 PM, Saturday to Thursday. 15 min grace period. Friday is weekly off. Lunch Break: 1 PM - 2 PM. Fridays: Muslim staff (UAE) get 12 PM - 2 PM break. Ramadan Timing: 9:00 AM - 4:00 PM.
+3. DRESS CODE: Male office staff: Shirt with collar. Site workers/drivers: FISME uniform. Round-neck T-shirts NOT permitted. Female office staff: Full-length trousers, formal dress, or skirts with blouse/shirt. Sleeveless attire NOT permitted. Ethnic dress allowed on special occasions.
+4. EMPLOYMENT CONTRACTS: Two (2) year limited employment contract. Employee must transfer visa to the company unless management agrees otherwise.
+5. RESIDENT PERMIT: Company covers visa and medical expenses for new employees. Renewals: inform HR 90 days before expiry. Employees wishing to leave must inform HR 90 days before expiry.
+6. PROBATION, CONFIRMATION & NOTICE: Probation: 6 months. HOD reviews 1 month before completion. After 6 months: confirmation letter from HR. Notice during probation: minimum 30 days. After probation: 90 days notice required.
+7. DEDUCTIONS FROM WAGES: Recovery of advance payments. Fines for offences. Damage/replacement of property (max 5 days remuneration per month).
+8. OVERTIME: Overtime pay = normal wages + minimum 25% uplift. Night overtime (9 PM - 4 AM): normal wages + minimum 50% uplift. Fridays: 50% uplift OR day off in lieu. Public holidays: 50% uplift AND day off in lieu, OR 150% on basic salary. Overtime NOT applicable to senior/managerial positions.
+9. HEALTH INSURANCE: All employees covered under Workmen's Compensation Scheme and group medical scheme approved by DHA. For TOB, coverage, or claims queries contact M. Razi at m.razi@fsime.com.
+10. LEAVE & PUBLIC HOLIDAYS: Annual leave: 30 days paid + return economy air ticket. January-March: Accounts dept cannot take leave (audit period). Leave application: 3 months notice required. Air Ticket Encashment: after 12 months (executive) or 24 months (labourers/drivers). Sick Leave: max 15 days per year, medical certificate required, available after 6 months post-probation. Emergency Medical Leave: max 15 days unpaid, HOD approval required. Maternity Leave: 45 days paid after 1 year of service.
+11. FOREIGN TRAVEL: Prior Travel Request Form approval required. Ticketing only through HR. Claims within 1 week of return.
+12. PERFORMANCE & DISCIPLINE: Promotions based on merit. Increments in January. KPI appraisal by HOD before 20th December. Disciplinary action initiated within 15 days of misconduct.
+13. STAFF LOAN & ADVANCE: No cash advances. No lending/borrowing with staff or clients. NOC for bank loans after 1 year service at company discretion.
+14. COMPANY VEHICLES: Valid license required. No alcohol/drugs while driving. Seatbelts mandatory. Employee responsible for all fines. Contact Mr. Ankit Dhyani for route maps. Logbooks submitted weekly to Mr. Ankit Dhyani.
+15. EMPLOYEE CERTIFICATES: Types: Salary Certificate, Experience Certificate, Foreign Visa Certificate, NOC Letter. Salary Certificate: after 6 months confirmed service, 2 working days to issue. Experience Certificate: after final settlement. Foreign Visa Certificate: after 1 year, 1-2 days to issue.
+16. PASSPORT & DOCUMENTS: Passport returned within 4-6 hours emergency or 24 hours on request.
+17. HEALTH SAFETY & ENVIRONMENT: Adhere to all safety protocols. Report unsafe conditions immediately.
+18. COMPANY RESOURCES: Use for business purposes only. Protect intellectual property.
+19. ANTI-CORRUPTION & BRIBERY: Zero tolerance. No bribes or kickbacks.
+20. REPORTING VIOLATIONS: Report confidentially without fear of retaliation.
+21. CONTINUOUS IMPROVEMENT: Participate in training and development.
+22. EQUALITY & DIVERSITY: No discrimination. Respect all beliefs and values.
+23. ACCOMMODATION: Safe accommodation provided. Follow camp rules.
+24. TERMINATION: 1-month notice for policy neglect. Immediate termination for: misconduct, HSE violations, fraud, dishonesty, drugs/alcohol. Employee resignation: 90 days notice.
+25. CONFIDENTIALITY: No disclosure of company info during or after employment. Non-compete for 1 year after leaving. No social media posts about company without approval.
+26. END OF SERVICE BENEFITS: EOS gratuity per UAE/Qatar/KSA Labour Law after 1 year continuous service.
+27. CONCLUSION: Non-compliance results in disciplinary action up to termination.
+HR CONTACT M. Razi m.razi@fsime.com: Payslips, salary certificates, leave balance, insurance TOB, coverage, claims.`;
+function setC(c,el){country=c;document.querySelectorAll('.ctab').forEach(t=>t.classList.remove('active'));el.classList.add('active')}
+function handleKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg()}}
+function ask(q){document.getElementById('chatInput').value=q;sendMsg()}
+function addMsg(html,role){
+  const msgs=document.getElementById('messages');
+  const d=document.createElement('div');
+  d.className='msg '+role;
+  const av=role==='bot'?'<div class="mav bav">HR</div>':'<div class="mav uav">Me</div>';
+  const bc=role==='bot'?'bot-b':'user-b';
+  d.innerHTML=av+'<div class="bub '+bc+'">'+html+'</div>';
+  msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;
+}
+function showTyping(){
+  const msgs=document.getElementById('messages');
+  const d=document.createElement('div');
+  d.className='msg bot';d.id='typ';
+  d.innerHTML='<div class="mav bav">HR</div><div class="bub bot-b"><div class="typing"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>';
+  msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;
+}
+function removeTyping(){const t=document.getElementById('typ');if(t)t.remove()}
+function isPersonal(t){
+  const lc=t.toLowerCase();
+  return lc.includes('payslip')||lc.includes('pay slip')||lc.includes('salary certificate')||lc.includes('leave balance')||lc.includes('my leave')||lc.includes('my payslip')||lc.includes('my salary')||lc.includes('tob')||lc.includes('table of benefit')||lc.includes('insurance claim')||lc.includes('my claim')||lc.includes('insurance coverage')||lc.includes('my insurance')||lc.includes('medical claim')||lc.includes('health card');
+}
+async function sendMsg(){
+  if(busy)return;
+  const inp=document.getElementById('chatInput');
+  const txt=inp.value.trim();
+  if(!txt)return;
+  inp.value='';
+  addMsg(txt,'user');
+  if(isPersonal(txt)){
+    addMsg('For this request, please contact our HR Representative directly:<br><br><strong>M. Razi</strong> — HR Representative<br><a href="mailto:m.razi@fsime.com" style="color:#1a6fc4;">m.razi@fsime.com</a><br><br>Please email with your full name and employee ID.','bot');
+    return;
+  }
+  busy=true;showTyping();
+  const cc=country==='all'?'UAE, KSA, and Qatar':country;
+  const sys=`You are the Omega HR Assistant - a friendly professional HR chatbot for Omega Group (passive fire safety, landscaping, automotive services) in UAE, Qatar, Saudi Arabia. Created by Mrs. Rajni B HR Manager.\n\nUse this handbook to answer:\n${HANDBOOK}\n\nRules:\n- Warm friendly professional tone - you are Your Friendly HR\n- For payslip salary certificate leave balance or insurance queries direct to M. Razi at m.razi@fsime.com\n- Bold key terms numbers deadlines\n- Under 200 words unless complex\n- Cite section numbers e.g. Section 6\n- Country context: ${cc}`;
+  try{
+    const res=await fetch(WORKER_URL,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-5',max_tokens:1000,system:sys,messages:[{role:'user',content:txt}]})
+    });
+    const data=await res.json();
+    removeTyping();
+    if(data.error){addMsg('Error: '+data.error.message,'bot');busy=false;return;}
+    const reply=data.content&&data.content[0]?data.content[0].text:'Sorry I could not get an answer. Please try again.';
+    addMsg(reply.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>'),'bot');
+  }catch(e){
+    removeTyping();
+    addMsg('Connection error: '+e.message+'. Please check your internet and try again.','bot');
+  }
+  busy=false;
+}
+</script>
+</body>
+</html>
